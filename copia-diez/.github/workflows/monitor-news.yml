@@ -1,0 +1,130 @@
+name: Monitor notizie squadre (conferenze e notizie generali)
+
+on:
+  schedule:
+    # Il giro ogni 5 minuti lo fa partire cron-job.org (con "Run workflow").
+    # Questo orario di GitHub resta solo come riserva, se cron-job.org si ferma
+    # (GitHub lo esegue in modo irregolare). Non al minuto :00, il piu' intasato.
+    - cron: "2-59/5 * * * *"
+  workflow_dispatch: {}     # usato da cron-job.org, e per lanciarlo a mano da GitHub
+
+permissions:
+  contents: write
+
+concurrency:
+  group: monitor-news
+  cancel-in-progress: false
+
+jobs:
+  run:
+    # versione di Ubuntu fissa: ubuntu-latest sta passando a Ubuntu 26 e non
+    # vogliamo sorprese con Python
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v5
+        with:
+          # SEMPRE l'ultima versione di main. Senza questa riga, un giro rimasto
+          # in coda dietro al precedente lavorava sui file del momento in cui era
+          # stato lanciato (stato vecchio): rischiava di rimandare notizie gia'
+          # inviate e poi falliva al salvataggio (le mail "Run failed").
+          ref: main
+
+      - name: Setup Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+
+      - name: Installa dipendenze
+        working-directory: telegram-calcio-bot
+        run: pip install -r requirements.txt
+
+      - name: Bot quote (apertura e controllo prima delle partite)
+        # Quasi sempre controlla l'ora ed esce subito. Se qualcosa va storto
+        # non ferma il bot notizie (continue-on-error).
+        working-directory: telegram-calcio-bot
+        continue-on-error: true
+        timeout-minutes: 4
+        env:
+          ODDSPAPI_API_KEY: ${{ secrets.ODDSPAPI_API_KEY }}
+          ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}       # altri book (The Odds API): secondo parere
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}       # 🔎 perche' degli avvisi (lo stesso del bot notizie)
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TELEGRAM_GROUP_ID: ${{ secrets.TELEGRAM_GROUP_ID }}
+        run: python monitor_quote.py
+
+      - name: Esegui controllo notizie
+        working-directory: telegram-calcio-bot
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          # facoltativo: il bot trova il gruppo da solo (vedi telegram_group.py)
+          TELEGRAM_GROUP_ID: ${{ secrets.TELEGRAM_GROUP_ID }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+        run: python monitor_news.py
+
+      - name: Salva lo stato aggiornato
+        run: |
+          git config user.name "calcio-bot"
+          git config user.email "calcio-bot@users.noreply.github.com"
+          STATE=telegram-calcio-bot/state/state.json
+          QUOTE=telegram-calcio-bot/state/quote_state.json
+          PACE=telegram-calcio-bot/state/mercato.csv
+          cp "$STATE" "$RUNNER_TEMP/state.json"
+          # stato del bot quote: si salva solo se in questo giro e' cambiato
+          # (cosi' non si cancella quello salvato nel frattempo dalla "Prova bot quote")
+          SAVE_QUOTE=0
+          if [ -f "$QUOTE" ] && { ! git ls-files --error-unmatch "$QUOTE" >/dev/null 2>&1 || ! git diff --quiet -- "$QUOTE"; }; then
+            cp "$QUOTE" "$RUNNER_TEMP/quote_state.json"
+            SAVE_QUOTE=1
+          fi
+          # file del bot quote per i Pace Index (mercato.csv): come sopra, solo se e' cambiato
+          SAVE_PACE=0
+          if [ -f "$PACE" ] && { ! git ls-files --error-unmatch "$PACE" >/dev/null 2>&1 || ! git diff --quiet -- "$PACE"; }; then
+            cp "$PACE" "$RUNNER_TEMP/mercato.csv"
+            SAVE_PACE=1
+          fi
+          # quote Pinnacle lette dal bot quote (il suo storico fatto in casa): come sopra
+          LIVE=telegram-calcio-bot/state/quote_live.json
+          SAVE_LIVE=0
+          if [ -f "$LIVE" ] && { ! git ls-files --error-unmatch "$LIVE" >/dev/null 2>&1 || ! git diff --quiet -- "$LIVE"; }; then
+            cp "$LIVE" "$RUNNER_TEMP/quote_live.json"
+            SAVE_LIVE=1
+          fi
+          # I giri non si sovrappongono mai (vedi "concurrency"), quindi lo stato
+          # appena calcolato e' quello giusto: si riparte dall'ultima versione di
+          # main e ci si rimette sopra il nostro state.json. Niente conflitti,
+          # anche se nel frattempo il calendario (o tu) avete salvato altri file.
+          for i in 1 2 3 4 5; do
+            git fetch --quiet origin +refs/heads/main:refs/remotes/origin/main
+            git reset --quiet --hard refs/remotes/origin/main
+            cp "$RUNNER_TEMP/state.json" "$STATE"
+            git add "$STATE"
+            if [ "$SAVE_QUOTE" = 1 ]; then
+              cp "$RUNNER_TEMP/quote_state.json" "$QUOTE"
+              git add "$QUOTE"
+            fi
+            if [ "$SAVE_PACE" = 1 ]; then
+              cp "$RUNNER_TEMP/mercato.csv" "$PACE"
+              git add "$PACE"
+            fi
+            if [ "$SAVE_LIVE" = 1 ]; then
+              cp "$RUNNER_TEMP/quote_live.json" "$LIVE"
+              git add "$LIVE"
+            fi
+            if git diff --staged --quiet; then
+              echo "Stato invariato, niente da salvare."
+              exit 0
+            fi
+            git commit --quiet -m "Aggiorna stato notizie"
+            if git push --quiet origin HEAD:main; then
+              echo "Stato salvato."
+              exit 0
+            fi
+            echo "Salvataggio non riuscito (tentativo $i di 5), riprovo..."
+            sleep $((i * 4))
+          done
+          echo "::error::Stato non salvato dopo 5 tentativi"
+          exit 1
