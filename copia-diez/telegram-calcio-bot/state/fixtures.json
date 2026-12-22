@@ -1,33 +1,6 @@
 {
   "fixtures": [
     {
-      "competition": "SA",
-      "league": "Serie A",
-      "flag": "🇮🇹",
-      "home": "Frosinone Calcio",
-      "away": "SS Lazio",
-      "kickoff": "2026-12-18T17:30:00Z",
-      "status": "FINISHED"
-    },
-    {
-      "competition": "BL1",
-      "league": "Bundesliga",
-      "flag": "🇩🇪",
-      "home": "FC Bayern München",
-      "away": "SV Werder Bremen",
-      "kickoff": "2026-12-18T19:30:00Z",
-      "status": "FINISHED"
-    },
-    {
-      "competition": "SA",
-      "league": "Serie A",
-      "flag": "🇮🇹",
-      "home": "US Lecce",
-      "away": "FC Internazionale Milano",
-      "kickoff": "2026-12-18T19:45:00Z",
-      "status": "FINISHED"
-    },
-    {
       "competition": "PL",
       "league": "Premier League",
       "flag": "🏴󠁧󠁢󠁥󠁮󠁧󠁿",
@@ -322,7 +295,7 @@
       "home": "Atalanta BC",
       "away": "SSC Napoli",
       "kickoff": "2026-12-20T19:45:00Z",
-      "status": "IN_PLAY"
+      "status": "FINISHED"
     },
     {
       "competition": "PD",
@@ -331,7 +304,7 @@
       "home": "RC Deportivo La Coruña",
       "away": "Real Madrid CF",
       "kickoff": "2026-12-20T20:00:00Z",
-      "status": "IN_PLAY"
+      "status": "FINISHED"
     },
     {
       "competition": "PL",
@@ -340,7 +313,7 @@
       "home": "Chelsea FC",
       "away": "Aston Villa FC",
       "kickoff": "2026-12-21T20:00:00Z",
-      "status": "TIMED"
+      "status": "FINISHED"
     },
     {
       "competition": "PD",
@@ -349,7 +322,7 @@
       "home": "Athletic Club",
       "away": "Real Betis Balompié",
       "kickoff": "2026-12-21T20:00:00Z",
-      "status": "TIMED"
+      "status": "FINISHED"
     },
     {
       "competition": "PL",
@@ -412,6 +385,33 @@
       "home": "Newcastle United FC",
       "away": "Manchester City FC",
       "kickoff": "2026-12-26T20:00:00Z",
+      "status": "TIMED"
+    },
+    {
+      "competition": "PL",
+      "league": "Premier League",
+      "flag": "🏴󠁧󠁢󠁥󠁮󠁧󠁿",
+      "home": "Coventry City FC",
+      "away": "Chelsea FC",
+      "kickoff": "2026-12-27T14:00:00Z",
+      "status": "TIMED"
+    },
+    {
+      "competition": "PL",
+      "league": "Premier League",
+      "flag": "🏴󠁧󠁢󠁥󠁮󠁧󠁿",
+      "home": "Manchester United FC",
+      "away": "Nottingham Forest FC",
+      "kickoff": "2026-12-27T16:30:00Z",
+      "status": "TIMED"
+    },
+    {
+      "competition": "PL",
+      "league": "Premier League",
+      "flag": "🏴󠁧󠁢󠁥󠁮󠁧󠁿",
+      "home": "Crystal Palace FC",
+      "away": "Arsenal FC",
+      "kickoff": "2026-12-27T19:00:00Z",
       "status": "TIMED"
     }
   ],
@@ -1185,5 +1185,5 @@
       "league": "Ligue 1"
     }
   ],
-  "teams_updated": "2026-12-20T10:54:04.052734+00:00"
+  "teams_updated": "2026-12-21T13:07:46.098855+00:00"
 }
