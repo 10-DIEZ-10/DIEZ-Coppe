@@ -97,7 +97,7 @@
       "home": "Hull City AFC",
       "away": "Leeds United FC",
       "kickoff": "2026-12-29T19:30:00Z",
-      "status": "TIMED"
+      "status": "FINISHED"
     },
     {
       "competition": "PL",
@@ -106,7 +106,7 @@
       "home": "Tottenham Hotspur FC",
       "away": "Brighton & Hove Albion FC",
       "kickoff": "2026-12-29T19:30:00Z",
-      "status": "TIMED"
+      "status": "FINISHED"
     },
     {
       "competition": "PL",
@@ -115,7 +115,7 @@
       "home": "Everton FC",
       "away": "Manchester City FC",
       "kickoff": "2026-12-29T20:15:00Z",
-      "status": "TIMED"
+      "status": "FINISHED"
     },
     {
       "competition": "PL",
@@ -520,6 +520,15 @@
       "home": "RC Celta de Vigo",
       "away": "RC Deportivo La Coruña",
       "kickoff": "2027-01-03T20:00:00Z",
+      "status": "TIMED"
+    },
+    {
+      "competition": "PD",
+      "league": "La Liga",
+      "flag": "🇪🇸",
+      "home": "Real Betis Balompié",
+      "away": "Deportivo Alavés",
+      "kickoff": "2027-01-04T20:00:00Z",
       "status": "TIMED"
     }
   ],
@@ -1293,5 +1302,5 @@
       "league": "Ligue 1"
     }
   ],
-  "teams_updated": "2026-12-27T21:28:28.558376+00:00"
+  "teams_updated": "2026-12-29T01:07:41.273129+00:00"
 }
